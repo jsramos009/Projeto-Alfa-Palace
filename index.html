@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Aldeias Palace Hotel — Prototipo do Site</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/dist/tabler-icons.min.css">
+<style>
+  :root{
+    --forest:#1F3D2B;
+    --forest-dk:#12241A;
+    --forest-lt:#2C543B;
+    --gold:#D9A441;
+    --wood:#8C6A4F;
+    --cream:#FBFAF7;
+    --ink:#20241F;
+    --muted:#6B6B60;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  html{scroll-behavior:smooth;}
+  body{
+    font-family:-apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Inter", "Segoe UI", Roboto, sans-serif;
+    color:var(--ink);
+    background:var(--cream);
+    overflow-x:hidden;
+    text-align:center;
+  }
+  h1,h2,h3{font-weight:700;letter-spacing:-0.01em;}
+  section{
+    min-height:100vh;
+    width:100%;
+    position:relative;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    padding:8vh 8vw;
+  }
+  section.bg-texture{
+    background-image:radial-gradient(rgba(31,61,43,.05) 1.5px, transparent 1.5px);
+    background-size:22px 22px;
+  }
+  .wrap{max-width:980px;margin:0 auto;width:100%;display:flex;flex-direction:column;align-items:center;}
+  .wrap-wide{max-width:1180px;}
+
+  #topbar{
+    position:fixed;top:0;left:0;width:100%;z-index:200;
+    display:flex;align-items:center;justify-content:center;
+    padding:18px 6vw;gap:14px;
+    background:rgba(18,36,26,0);
+    transition:background .4s ease, padding .4s ease, box-shadow .4s ease;
+  }
+  #topbar.solid{background:rgba(18,36,26,.94);padding:12px 6vw;box-shadow:0 4px 20px rgba(0,0,0,.15);}
+  #topbar .brandmark{display:flex;align-items:center;gap:10px;opacity:0;transition:opacity .4s ease;position:absolute;left:6vw;}
+  #topbar.solid .brandmark{opacity:1;}
+  #topbar .brandmark svg{width:26px;height:26px;}
+  #topbar .brandmark span{color:#fff;font-size:15px;font-weight:700;letter-spacing:.2px;}
+  #topbar .cta{
+    background:var(--gold);color:var(--forest-dk);font-weight:700;font-size:13px;
+    padding:10px 22px;border-radius:100px;text-decoration:none;letter-spacing:.2px;
+    opacity:0;transform:translateY(-6px);transition:opacity .4s ease, transform .4s ease;
+    white-space:nowrap;position:absolute;right:6vw;
+  }
+  #topbar.solid .cta{opacity:1;transform:translateY(0);}
+
+  #dotnav{
+    position:fixed;right:24px;top:50%;transform:translateY(-50%);z-index:200;
+    display:flex;flex-direction:column;gap:12px;
+  }
+  #dotnav button{
+    width:8px;height:8px;border-radius:50%;border:1.5px solid rgba(255,255,255,.55);
+    background:transparent;cursor:pointer;padding:0;transition:all .3s ease;
+  }
+  #dotnav button.active{background:var(--gold);border-color:var(--gold);transform:scale(1.3);}
+  #dotnav.dark-ctx button{border-color:rgba(31,61,43,.4);}
+  #dotnav.dark-ctx button.active{background:var(--forest);border-color:var(--forest);}
+
+  .reveal{opacity:0;transform:translateY(26px);transition:opacity .8s ease, transform .8s ease;}
+  .reveal.in{opacity:1;transform:translateY(0);}
+  .reveal.d1{transition-delay:.1s;} .reveal.d2{transition-delay:.2s;}
+  .reveal.d3{transition-delay:.3s;} .reveal.d4{transition-delay:.4s;} .reveal.d5{transition-delay:.5s;}
+
+  .kicker{
+    text-transform:uppercase;letter-spacing:2.2px;font-size:12px;font-weight:700;
+    color:var(--gold);margin-bottom:16px;
+  }
+  .kicker.on-light{color:var(--wood);}
+  .lead{color:var(--muted);font-size:16px;line-height:1.7;max-width:600px;margin:14px auto 0;}
+  .lead.on-dark{color:#B9CBC0;}
+
+  .logo-mark{width:64px;height:64px;margin-bottom:24px;}
+  .logo-mark svg{width:100%;height:100%;}
+
+  #hero{
+    color:#fff;
+    background:var(--forest-dk);
+  }
+  #hero .bgimg{
+    position:absolute;inset:0;z-index:0;overflow:hidden;
+  }
+  #hero .bgimg img{
+    width:100%;height:120%;object-fit:cover;position:absolute;top:-10%;left:0;
+    filter:brightness(.5) saturate(1.05);
+    will-change:transform;
+  }
+  #hero .bgimg::after{
+    content:"";position:absolute;inset:0;
+    background:linear-gradient(180deg, rgba(18,36,26,.35), rgba(18,36,26,.88));
+  }
+  #hero .wrap{position:relative;z-index:1;max-width:820px;}
+  #hero h1{font-size:clamp(38px,6vw,68px);line-height:1.05;font-weight:800;margin-bottom:20px;letter-spacing:-0.02em;}
+  #hero p.sub{font-size:18px;color:#E4EDE7;max-width:540px;line-height:1.6;margin:0 auto 34px;font-weight:400;}
+  .btn-row{display:flex;gap:16px;flex-wrap:wrap;align-items:center;justify-content:center;}
+  .btn-primary{
+    background:var(--gold);color:var(--forest-dk);font-weight:700;font-size:15px;
+    padding:16px 30px;border-radius:100px;text-decoration:none;display:inline-flex;align-items:center;gap:10px;
+    transition:transform .25s ease, box-shadow .25s ease;
+  }
+  .btn-primary:hover{transform:translateY(-3px);box-shadow:0 14px 30px rgba(217,164,65,.35);}
+  .btn-ghost{
+    color:#fff;font-weight:600;font-size:15px;padding:16px 4px;text-decoration:none;
+    border-bottom:1px solid rgba(255,255,255,.4);
+  }
+  .scroll-hint{
+    position:absolute;bottom:34px;left:50%;transform:translateX(-50%);color:#cfe0d4;font-size:11px;letter-spacing:1.6px;
+    text-transform:uppercase;display:flex;flex-direction:column;align-items:center;gap:8px;z-index:1;
+  }
+  .scroll-hint .dot-fall{width:5px;height:5px;border-radius:50%;background:#cfe0d4;animation:fall 1.8s infinite;}
+  @keyframes fall{0%{opacity:0;transform:translateY(-6px);}50%{opacity:1;}100%{opacity:0;transform:translateY(10px);}}
+
+  #bridge{background:var(--forest-dk);color:#fff;}
+  #bridge h2{font-size:clamp(26px,3.2vw,40px);font-weight:700;max-width:720px;line-height:1.3;margin:0 auto 46px;}
+  .stat-row{display:grid;grid-template-columns:repeat(4,1fr);gap:22px;width:100%;max-width:980px;}
+  .stat-card{border-top:1px solid rgba(255,255,255,.16);padding-top:20px;text-align:center;}
+  .stat-num{font-size:clamp(30px,3vw,42px);color:var(--gold);font-weight:800;letter-spacing:-0.02em;}
+  .stat-lbl{font-size:12.5px;color:#B9CBC0;margin-top:8px;line-height:1.5;}
+
+  #cultura{background:var(--cream);}
+  #cultura h2{font-size:clamp(28px,3.4vw,44px);font-weight:700;color:var(--forest);max-width:680px;margin:0 auto 14px;}
+  .cult-photo{
+    width:100%;max-width:900px;height:380px;border-radius:20px;overflow:hidden;margin:36px auto 34px;position:relative;
+  }
+  .cult-photo img{width:100%;height:100%;object-fit:cover;transition:transform .6s ease;}
+  .cult-photo:hover img{transform:scale(1.06);}
+  .cult-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;width:100%;max-width:980px;}
+  .cult-card{background:#fff;border-radius:16px;padding:26px 20px;box-shadow:0 10px 30px rgba(31,61,43,.06);transition:transform .3s ease, box-shadow .3s ease;}
+  .cult-card:hover{transform:translateY(-6px);box-shadow:0 18px 40px rgba(31,61,43,.12);}
+  .cult-card i{font-size:26px;color:var(--gold);margin-bottom:12px;display:block;}
+  .cult-card .t{font-weight:700;font-size:14.5px;color:var(--forest);margin-bottom:8px;}
+  .cult-card .d{font-size:13px;color:var(--muted);line-height:1.6;}
+
+  #estrutura{background:var(--forest);color:#fff;}
+  #estrutura h2{font-size:clamp(28px,3.4vw,44px);font-weight:700;max-width:680px;margin:0 auto 14px;}
+  .amen-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;width:100%;max-width:1080px;margin-top:40px;}
+  .amen-card{
+    background:rgba(255,255,255,.06);border-radius:16px;padding:26px 16px;
+    transition:transform .3s ease, background .3s ease;
+  }
+  .amen-card:hover{transform:translateY(-6px);background:rgba(255,255,255,.11);}
+  .amen-card i{font-size:24px;color:var(--gold);margin-bottom:12px;display:block;}
+  .amen-card .t{font-weight:700;font-size:13.5px;}
+
+  #showcase{background:var(--cream);}
+  #showcase h2{font-size:clamp(26px,3.2vw,40px);font-weight:700;color:var(--forest);max-width:680px;margin:0 auto 8px;}
+  .show-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;width:100%;max-width:1000px;margin-top:40px;}
+  .show-card{background:#fff;border-radius:18px;padding:0;overflow:hidden;box-shadow:0 10px 30px rgba(31,61,43,.06);}
+  .show-media{height:170px;position:relative;overflow:hidden;background:var(--forest);display:flex;align-items:center;justify-content:center;}
+  .show-body{padding:20px;}
+  .show-body .t{font-weight:700;font-size:14px;color:var(--forest);margin-bottom:6px;}
+  .show-body .d{font-size:12.5px;color:var(--muted);line-height:1.6;}
+  .demo-lift{transition:transform .35s ease, box-shadow .35s ease;background:var(--forest-dk);border-radius:14px;padding:16px 22px;color:#fff;font-size:13px;font-weight:600;}
+  .show-media:hover .demo-lift{transform:translateY(-10px) scale(1.04);box-shadow:0 20px 34px rgba(0,0,0,.35);}
+  .demo-zoom{position:absolute;inset:0;}
+  .demo-zoom img{width:100%;height:100%;object-fit:cover;transition:transform .6s ease;}
+  .show-media:hover .demo-zoom img{transform:scale(1.15);}
+  .demo-count{font-size:34px;font-weight:800;color:var(--gold);}
+
+  #local{background:var(--forest-dk);color:#fff;}
+  #local h2{font-size:clamp(26px,3.2vw,40px);font-weight:700;margin:0 auto 14px;max-width:600px;}
+  .map-visual{
+    width:100%;max-width:820px;border-radius:20px;height:340px;position:relative;overflow:hidden;margin:30px auto;
+    border:1px solid rgba(255,255,255,.12);
+  }
+  .map-visual iframe{width:100%;height:100%;border:0;filter:saturate(.9);}
+  .map-caption{font-size:11.5px;color:#8FAE9C;margin-top:-14px;margin-bottom:10px;}
+  .addr-row{display:flex;gap:40px;flex-wrap:wrap;justify-content:center;margin-top:10px;}
+  .addr-item{text-align:center;}
+  .addr-item .k{color:#8FAE9C;font-size:11.5px;text-transform:uppercase;letter-spacing:1px;margin-bottom:6px;}
+  .addr-item .v{font-size:14.5px;color:#fff;font-weight:600;}
+
+  #prova{background:var(--cream);}
+  #prova h2{font-size:clamp(26px,3.2vw,40px);font-weight:700;color:var(--forest);max-width:640px;margin:0 auto 40px;}
+  .badge-row{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;width:100%;max-width:900px;}
+  .badge-card{background:#fff;border-radius:16px;padding:30px 20px;box-shadow:0 10px 30px rgba(31,61,43,.06);transition:transform .3s ease;}
+  .badge-card:hover{transform:translateY(-6px);}
+  .badge-num{font-size:38px;color:var(--forest);font-weight:800;}
+  .badge-lbl{font-size:12.5px;color:var(--wood);font-weight:700;margin-top:8px;text-transform:uppercase;letter-spacing:.5px;}
+  .badge-sub{font-size:12.5px;color:var(--muted);margin-top:10px;line-height:1.5;}
+
+  #engaja{background:var(--forest);color:#fff;}
+  #engaja h2{font-size:clamp(26px,3.2vw,40px);font-weight:700;max-width:700px;margin:0 auto 8px;}
+  .eng-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;width:100%;max-width:1020px;margin-top:38px;}
+  .eng-card{background:rgba(255,255,255,.06);border-radius:16px;padding:26px 20px;transition:transform .3s ease,background .3s ease;}
+  .eng-card:hover{transform:translateY(-6px);background:rgba(255,255,255,.11);}
+  .eng-card i{font-size:24px;color:var(--gold);margin-bottom:12px;display:block;}
+  .eng-card .t{font-weight:700;font-size:14px;margin-bottom:8px;}
+  .eng-card .d{font-size:12.5px;color:#CFE0D4;line-height:1.6;}
+
+  #config{background:var(--cream);}
+  #config h2{font-size:clamp(26px,3.2vw,40px);font-weight:700;color:var(--forest);max-width:640px;margin:0 auto 8px;}
+  .chk-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;width:100%;max-width:960px;margin-top:38px;}
+  .chk-card{background:#fff;border-radius:14px;padding:20px;box-shadow:0 8px 24px rgba(31,61,43,.06);display:flex;flex-direction:column;align-items:center;}
+  .chk-card i{font-size:20px;color:var(--forest);margin-bottom:10px;}
+  .chk-card .t{font-weight:700;font-size:13px;color:var(--forest);margin-bottom:6px;}
+  .chk-card .d{font-size:12px;color:var(--muted);line-height:1.5;}
+
+  #processo{background:var(--forest-dk);color:#fff;}
+  #processo h2{font-size:clamp(26px,3.2vw,40px);font-weight:700;max-width:640px;margin:0 auto 44px;}
+  .proc-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:20px;width:100%;max-width:1080px;}
+  .proc-card{padding:22px 14px;border-radius:14px;background:rgba(255,255,255,.04);position:relative;}
+  .proc-card.done{background:rgba(217,164,65,.14);}
+  .proc-num{
+    width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,.1);
+    display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px;
+    margin:0 auto 14px;color:#B9CBC0;
+  }
+  .proc-card.done .proc-num{background:var(--gold);color:var(--forest-dk);}
+  .proc-t{font-weight:700;font-size:13.5px;margin-bottom:6px;}
+  .proc-d{font-size:11.5px;color:#B9CBC0;line-height:1.5;}
+
+  #cta{
+    color:#fff;position:relative;
+  }
+  #cta .bgimg{position:absolute;inset:0;z-index:0;}
+  #cta .bgimg img{width:100%;height:100%;object-fit:cover;filter:brightness(.4);}
+  #cta .wrap{position:relative;z-index:1;max-width:760px;}
+  #cta h2{font-size:clamp(30px,4vw,50px);font-weight:800;margin:0 auto 18px;letter-spacing:-0.02em;}
+  #cta p{color:#CFE0D4;font-size:15.5px;max-width:520px;margin:0 auto 32px;}
+  .contact-row{display:flex;gap:36px;margin-top:42px;flex-wrap:wrap;justify-content:center;}
+  .contact-row div{font-size:12px;color:#B9CBC0;text-align:center;}
+  .contact-row b{display:block;color:#fff;font-size:14px;margin-top:5px;font-weight:600;}
+
+  @media(max-width:900px){
+    .stat-row{grid-template-columns:1fr 1fr;row-gap:30px;}
+    .cult-grid{grid-template-columns:1fr;}
+    .amen-grid{grid-template-columns:1fr 1fr;}
+    .show-grid{grid-template-columns:1fr;}
+    .badge-row{grid-template-columns:1fr;}
+    .eng-grid{grid-template-columns:1fr;}
+    .chk-grid{grid-template-columns:1fr 1fr;}
+    .proc-grid{grid-template-columns:1fr 1fr;}
+    #dotnav{display:none;}
+  }
+</style>
+</head>
+<body>
+
+<div id="topbar">
+  <div class="brandmark">
+    <svg viewBox="0 0 40 40" fill="none"><circle cx="20" cy="20" r="19" stroke="#D9A441" stroke-width="1.5"/><path d="M20 8c-3 4-3 8 0 12 3-4 3-8 0-12z" fill="#D9A441"/><path d="M20 14v18" stroke="#D9A441" stroke-width="1.4"/><path d="M20 18c-4-2-7-1-9 2 4 1 7 0 9-2z" fill="#D9A441"/><path d="M20 18c4-2 7-1 9 2-4 1-7 0-9-2z" fill="#D9A441"/></svg>
+    <span>ALDEIAS PALACE</span>
+  </div>
+  <a class="cta" href="https://wa.me/5594991433397" target="_blank" rel="noopener">Reservar via WhatsApp</a>
+</div>
+
+<div id="dotnav">
+  <button data-i="0" class="active" aria-label="Inicio"></button>
+  <button data-i="1" aria-label="Numeros"></button>
+  <button data-i="2" aria-label="Cultura"></button>
+  <button data-i="3" aria-label="Estrutura"></button>
+  <button data-i="4" aria-label="Exemplos"></button>
+  <button data-i="5" aria-label="Localizacao"></button>
+  <button data-i="6" aria-label="Avaliacoes"></button>
+  <button data-i="7" aria-label="Engajamento"></button>
+  <button data-i="8" aria-label="Configuracao"></button>
+  <button data-i="9" aria-label="Processo"></button>
+  <button data-i="10" aria-label="Contato"></button>
+</div>
+
+<section id="hero" data-section="0">
+  <div class="bgimg" id="parallax-hero">
+    <img src="https://images.unsplash.com/photo-1571003123894-1f0594d2b5d9?q=80&w=1800&auto=format&fit=crop" alt="Fachada ilustrativa de hotel">
+  </div>
+  <div class="wrap">
+    <div class="logo-mark reveal in">
+      <svg viewBox="0 0 64 64" fill="none"><circle cx="32" cy="32" r="30" stroke="#D9A441" stroke-width="2"/><path d="M32 14c-5 6-5 13 0 19 5-6 5-13 0-19z" fill="#D9A441"/><path d="M32 24v26" stroke="#D9A441" stroke-width="2"/><path d="M32 30c-6-3-11-1-14 3 6 2 11 0 14-3z" fill="#D9A441"/><path d="M32 30c6-3 11-1 14 3-6 2-11 0-14-3z" fill="#D9A441"/></svg>
+    </div>
+    <h1 class="reveal in d1">Aldeias Palace Hotel</h1>
+    <p class="sub reveal in d2">Conforto e hospitalidade no coracao de Tucuma, PA. Prototipo navegavel de como o site pode apresentar o hotel e transformar seguidor em hospede.</p>
+    <div class="btn-row reveal in d3">
+      <a class="btn-primary" href="https://wa.me/5594991433397" target="_blank" rel="noopener"><i class="ti ti-brand-whatsapp"></i> Reservar agora</a>
+      <a class="btn-ghost" href="#cultura">Conhecer a proposta</a>
+    </div>
+  </div>
+  <div class="scroll-hint"><span class="dot-fall"></span> role para navegar</div>
+</section>
+
+<section id="bridge" data-section="1">
+  <div class="wrap">
+    <div class="kicker reveal">Ponto de partida</div>
+    <h2 class="reveal">Hoje o hotel tem demanda e reputacao. So nao tem um canal proprio para converter isso em reserva direta.</h2>
+    <div class="stat-row">
+      <div class="stat-card reveal"><div class="stat-num" data-count="1672">0</div><div class="stat-lbl">Seguidores no Instagram sem link de conversao</div></div>
+      <div class="stat-card reveal d1"><div class="stat-num" data-count="0">0</div><div class="stat-lbl">Sites proprios entre os hoteis de Tucuma</div></div>
+      <div class="stat-card reveal d2"><div class="stat-num" data-count="83" data-suffix="/10">0</div><div class="stat-lbl">Nota no Booking.com hoje sem uso comercial</div></div>
+      <div class="stat-card reveal d3"><div class="stat-num" data-count="20" data-suffix="%">0</div><div class="stat-lbl">Comissao paga por reserva feita via OTA</div></div>
+    </div>
+  </div>
+</section>
+
+<section id="cultura" class="bg-texture" data-section="2">
+  <div class="wrap">
+    <div class="kicker on-light reveal">A regiao que o site precisa contar</div>
+    <h2 class="reveal">Tucuma carrega a propria identidade no nome</h2>
+    <p class="lead reveal d1">A cidade leva o nome do tucuma, palmeira nativa da Amazonia. E esse tipo de referencia real — nao generica — que da personalidade ao site e o diferencia de qualquer hotel de tirar-onda.</p>
+    <div class="cult-photo reveal d2">
+      <img src="https://images.unsplash.com/photo-1516214104703-d870798883c5?q=80&w=1400&auto=format&fit=crop" alt="Palmeiras e vegetacao amazonica">
+    </div>
+    <div class="cult-grid">
+      <div class="cult-card reveal"><i class="ti ti-palm-tree"></i><div class="t">O fruto que da nome a cidade</div><div class="d">O tucuma e usado na culinaria paraense e da origem ao nome do municipio — uma historia que o site pode contar na pagina institucional.</div></div>
+      <div class="cult-card reveal d1"><i class="ti ti-hammer"></i><div class="t">Artesanato com caroco de tucuma</div><div class="d">Aneis, brincos e colares feitos do caroco da fruta sao tradicao viva na regiao — bom gancho para amenities e presentes de cortesia.</div></div>
+      <div class="cult-card reveal d2"><i class="ti ti-meat"></i><div class="t">Economia de agropecuaria e frigorifico</div><div class="d">O hospede tipico viaja a trabalho, decide rapido e busca confianca — o site precisa responder essa pressa com objetividade.</div></div>
+    </div>
+  </div>
+</section>
+
+<section id="estrutura" data-section="3">
+  <div class="wrap wrap-wide">
+    <div class="kicker reveal">Pagina — Estrutura</div>
+    <h2 class="reveal">O que o hospede encontra ao chegar</h2>
+    <p class="lead on-dark reveal d1">Fotografia real do hotel entra na Fase Design. Aqui a composicao ja mostra como cada amenity vira um cartao com hierarquia clara.</p>
+    <div class="amen-grid">
+      <div class="amen-card reveal"><i class="ti ti-wifi"></i><div class="t">Wi-Fi gratuito</div></div>
+      <div class="amen-card reveal d1"><i class="ti ti-coffee"></i><div class="t">Cafe da manha incluso</div></div>
+      <div class="amen-card reveal d2"><i class="ti ti-car"></i><div class="t">Estacionamento</div></div>
+      <div class="amen-card reveal d3"><i class="ti ti-clock-24"></i><div class="t">Recepcao 24h</div></div>
+      <div class="amen-card reveal"><i class="ti ti-snowflake"></i><div class="t">Ar-condicionado</div></div>
+      <div class="amen-card reveal d1"><i class="ti ti-device-tv"></i><div class="t">TV e frigobar</div></div>
+      <div class="amen-card reveal d2"><i class="ti ti-users"></i><div class="t">Lounge compartilhado</div></div>
+      <div class="amen-card reveal d3"><i class="ti ti-bed"></i><div class="t">96 unidades habitacionais</div></div>
+    </div>
+  </div>
+</section>
+
+<section id="showcase" data-section="4">
+  <div class="wrap wrap-wide">
+    <div class="kicker on-light reveal">Exemplos reais de animacao</div>
+    <h2 class="reveal">Passe o mouse — e assim que o site se move</h2>
+    <p class="lead reveal d1">Nada exagerado. Sao micro-interacoes que dao sensacao de produto premium sem distrair da reserva.</p>
+    <div class="show-grid">
+      <div class="show-card reveal">
+        <div class="show-media"><div class="demo-lift"><i class="ti ti-arrow-up"></i> Passe o mouse aqui</div></div>
+        <div class="show-body"><div class="t">Card com elevacao</div><div class="d">Cartoes de quarto ou avaliacao sobem sutilmente ao passar o mouse, indicando que sao clicaveis.</div></div>
+      </div>
+      <div class="show-card reveal d1">
+        <div class="show-media"><div class="demo-zoom"><img src="https://images.unsplash.com/photo-1590490360182-c33d57733427?q=80&w=800&auto=format&fit=crop" alt="Quarto ilustrativo"></div></div>
+        <div class="show-body"><div class="t">Zoom suave em fotos</div><div class="d">Galerias de quarto ganham profundidade com um zoom leve na imagem ao passar o mouse.</div></div>
+      </div>
+      <div class="show-card reveal d2">
+        <div class="show-media"><div class="demo-count" data-count="1672">0</div></div>
+        <div class="show-body"><div class="t">Numeros que contam sozinhos</div><div class="d">Estatisticas sobem de zero ate o valor real quando a secao entra na tela — chama atencao sem ser pesado.</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="local" data-section="5">
+  <div class="wrap">
+    <div class="kicker reveal">Pagina — Localizacao</div>
+    <h2 class="reveal">Facil de achar, facil de reservar</h2>
+    <div class="map-visual reveal d1">
+      <iframe src="https://www.google.com/maps?q=Rodovia+PA-279,+Tucum%C3%A3,+Par%C3%A1,+Brazil&z=12&output=embed" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen title="Mapa de Tucuma, PA"></iframe>
+    </div>
+    <div class="map-caption reveal d1">Mapa real, gerado ao vivo pelo Google Maps a partir do endereco do hotel.</div>
+    <div class="addr-row reveal d2">
+      <div class="addr-item"><div class="k">Endereco</div><div class="v">Rodovia PA-279, S/N — Tucuma, PA</div></div>
+      <div class="addr-item"><div class="k">WhatsApp</div><div class="v">+55 94 99143-3397</div></div>
+      <div class="addr-item"><div class="k">E-mail</div><div class="v">aldeiaspalacehotel@gmail.com</div></div>
+    </div>
+  </div>
+</section>
+
+<section id="prova" class="bg-texture" data-section="6">
+  <div class="wrap">
+    <div class="kicker on-light reveal">Pagina — Avaliacoes</div>
+    <h2 class="reveal">A prova social ja existe. Falta um lugar para mostrar.</h2>
+    <div class="badge-row">
+      <div class="badge-card reveal"><div class="badge-num" data-count="83" data-suffix="/10">0</div><div class="badge-lbl">Booking.com</div><div class="badge-sub">Nota media dos hospedes nas ultimas avaliacoes.</div></div>
+      <div class="badge-card reveal d1"><div class="badge-num">4/5</div><div class="badge-lbl">Tripadvisor</div><div class="badge-sub">Unico hotel avaliado na cidade — numero 1 de 1.</div></div>
+      <div class="badge-card reveal d2"><div class="badge-num" data-count="1672">0</div><div class="badge-lbl">Comunidade no Instagram</div><div class="badge-sub">Publico que hoje nao tem para onde ser direcionado.</div></div>
+    </div>
+  </div>
+</section>
+
+<section id="engaja" data-section="7">
+  <div class="wrap wrap-wide">
+    <div class="kicker reveal">Como o site aumenta o engajamento</div>
+    <h2 class="reveal">Seis alavancas concretas, nao promessa vaga</h2>
+    <div class="eng-grid">
+      <div class="eng-card reveal"><i class="ti ti-brand-google"></i><div class="t">Google Meu Negocio ativo</div><div class="d">Perfil configurado com fotos, horario e link direto — capta quem busca "hotel em Tucuma" no Google.</div></div>
+      <div class="eng-card reveal d1"><i class="ti ti-search"></i><div class="t">SEO local pagina a pagina</div><div class="d">Titulos, descricoes e dados estruturados (schema Hotel) para aparecer nas buscas certas.</div></div>
+      <div class="eng-card reveal d2"><i class="ti ti-brand-whatsapp"></i><div class="t">WhatsApp Business integrado</div><div class="d">Botao do site cai direto na triagem de reserva, sem perder o canal que ja funciona hoje.</div></div>
+      <div class="eng-card reveal"><i class="ti ti-chart-line"></i><div class="t">Analytics desde o dia 1</div><div class="d">Google Analytics e Meta Pixel instalados para medir origem, pagina e taxa de conversao real.</div></div>
+      <div class="eng-card reveal d1"><i class="ti ti-photo"></i><div class="t">Instagram passa a converter</div><div class="d">Bio do perfil aponta para o site em vez de ficar so no WhatsApp — cada post ganha destino.</div></div>
+      <div class="eng-card reveal d2"><i class="ti ti-refresh"></i><div class="t">Retargeting simples</div><div class="d">Quem visita o site sem reservar pode ser reimpactado com anuncio local de baixo custo.</div></div>
+    </div>
+  </div>
+</section>
+
+<section id="config" class="bg-texture" data-section="8">
+  <div class="wrap wrap-wide">
+    <div class="kicker on-light reveal">O que e uma configuracao bem feita</div>
+    <h2 class="reveal">Checklist tecnico que sustenta tudo isso</h2>
+    <div class="chk-grid">
+      <div class="chk-card reveal"><i class="ti ti-lock"></i><div class="t">HTTPS / SSL ativo</div><div class="d">Cadeado de seguranca, exigido pelo Google e pelos navegadores.</div></div>
+      <div class="chk-card reveal d1"><i class="ti ti-device-mobile"></i><div class="t">Mobile-first</div><div class="d">Maioria das buscas de hotel acontece pelo celular.</div></div>
+      <div class="chk-card reveal d2"><i class="ti ti-bolt"></i><div class="t">Carregamento rapido</div><div class="d">Site leve, sem travar em conexao de dados fraca.</div></div>
+      <div class="chk-card reveal"><i class="ti ti-chart-bar"></i><div class="t">Analytics e Search Console</div><div class="d">Configurados antes do lancamento, nao depois.</div></div>
+      <div class="chk-card reveal d1"><i class="ti ti-database"></i><div class="t">Backup automatico</div><div class="d">Dominio proprio, sem depender de link na bio.</div></div>
+      <div class="chk-card reveal d2"><i class="ti ti-shield-check"></i><div class="t">LGPD e acessibilidade</div><div class="d">Politica de privacidade e formulario simples de usar.</div></div>
+    </div>
+  </div>
+</section>
+
+<section id="processo" data-section="9">
+  <div class="wrap wrap-wide">
+    <div class="kicker reveal">Como chegamos ate aqui — e o que vem depois</div>
+    <h2 class="reveal">Framework DXA em 8 etapas</h2>
+    <div class="proc-grid">
+      <div class="proc-card done reveal"><div class="proc-num">1</div><div class="proc-t">Discovery</div><div class="proc-d">Entender negocio, mercado e cliente ideal.</div></div>
+      <div class="proc-card done reveal d1"><div class="proc-num">2</div><div class="proc-t">Strategy</div><div class="proc-d">Posicionamento, proposta de valor e oferta.</div></div>
+      <div class="proc-card done reveal d2"><div class="proc-num">3</div><div class="proc-t">Architecture</div><div class="proc-d">Sitemap e estrutura de navegacao.</div></div>
+      <div class="proc-card done reveal d3"><div class="proc-num">4</div><div class="proc-t">Experience</div><div class="proc-d">Objetivo, copy e emocao de cada pagina.</div></div>
+      <div class="proc-card done reveal"><div class="proc-num">5</div><div class="proc-t">Design</div><div class="proc-d">Identidade visual, cores, tipografia real.</div></div>
+      <div class="proc-card done reveal d1"><div class="proc-num">6</div><div class="proc-t">Presentation</div><div class="proc-d">Este prototipo navegavel, para aprovacao.</div></div>
+      <div class="proc-card reveal d2"><div class="proc-num">7</div><div class="proc-t">Development</div><div class="proc-d">Construcao do site em producao.</div></div>
+      <div class="proc-card reveal d3"><div class="proc-num">8</div><div class="proc-t">Growth</div><div class="proc-d">Otimizacao continua de SEO, conteudo e conversao.</div></div>
+    </div>
+  </div>
+</section>
+
+<section id="cta" data-section="10">
+  <div class="bgimg">
+    <img src="https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?q=80&w=1600&auto=format&fit=crop" alt="Quarto de hotel ilustrativo">
+  </div>
+  <div class="wrap">
+    <div class="logo-mark reveal">
+      <svg viewBox="0 0 64 64" fill="none"><circle cx="32" cy="32" r="30" stroke="#D9A441" stroke-width="2"/><path d="M32 14c-5 6-5 13 0 19 5-6 5-13 0-19z" fill="#D9A441"/><path d="M32 24v26" stroke="#D9A441" stroke-width="2"/><path d="M32 30c-6-3-11-1-14 3 6 2 11 0 14-3z" fill="#D9A441"/><path d="M32 30c6-3 11-1 14 3-6 2-11 0-14-3z" fill="#D9A441"/></svg>
+    </div>
+    <div class="kicker reveal d1">Proximo passo</div>
+    <h2 class="reveal d1">Aprovado o prototipo, avancamos para Development</h2>
+    <p class="reveal d2">Este e um recorte navegavel da experiencia. A proxima fase entra em fotografia real, copywriting final e a construcao do site em producao.</p>
+    <a class="btn-primary reveal d3" href="https://wa.me/5594991433397" target="_blank" rel="noopener"><i class="ti ti-brand-whatsapp"></i> Validar com o hotel</a>
+    <div class="contact-row reveal d4">
+      <div>Contato do hotel<b>+55 94 99143-3397</b></div>
+      <div>E-mail<b>aldeiaspalacehotel@gmail.com</b></div>
+      <div>Localizacao<b>Rodovia PA-279, S/N, Tucuma - PA</b></div>
+    </div>
+  </div>
+</section>
+
+<script>
+  var topbar = document.getElementById('topbar');
+  var sections = Array.prototype.slice.call(document.querySelectorAll('section'));
+  var dots = Array.prototype.slice.call(document.querySelectorAll('#dotnav button'));
+  var dotnav = document.getElementById('dotnav');
+  var darkCtx = { '0':true, '1':true, '3':true, '5':true, '7':true, '9':true, '10':true };
+  var parallaxImg = document.querySelector('#parallax-hero img');
+
+  window.addEventListener('scroll', function () {
+    if (window.scrollY > 80) { topbar.classList.add('solid'); }
+    else { topbar.classList.remove('solid'); }
+    if (parallaxImg) {
+      var offset = Math.min(window.scrollY * 0.25, 140);
+      parallaxImg.style.transform = 'translateY(' + offset + 'px)';
+    }
+  });
+
+  dots.forEach(function (d) {
+    d.addEventListener('click', function () {
+      var i = d.getAttribute('data-i');
+      var target = document.querySelector('section[data-section="' + i + '"]');
+      if (target) { target.scrollIntoView({ behavior: 'smooth' }); }
+    });
+  });
+
+  var revealEls = Array.prototype.slice.call(document.querySelectorAll('.reveal'));
+  var revealObserver = new IntersectionObserver(function (entries) {
+    entries.forEach(function (entry) {
+      if (entry.isIntersecting) { entry.target.classList.add('in'); }
+    });
+  }, { threshold: 0.2 });
+  revealEls.forEach(function (el) { revealObserver.observe(el); });
+
+  var sectionObserver = new IntersectionObserver(function (entries) {
+    entries.forEach(function (entry) {
+      if (entry.isIntersecting) {
+        var idx = entry.target.getAttribute('data-section');
+        dots.forEach(function (d) { d.classList.remove('active'); });
+        var activeDot = document.querySelector('#dotnav button[data-i="' + idx + '"]');
+        if (activeDot) { activeDot.classList.add('active'); }
+        if (darkCtx[idx]) { dotnav.classList.remove('dark-ctx'); }
+        else { dotnav.classList.add('dark-ctx'); }
+      }
+    });
+  }, { threshold: 0.5 });
+  sections.forEach(function (s) { sectionObserver.observe(s); });
+
+  function animateCount(el) {
+    var target = parseInt(el.getAttribute('data-count'), 10);
+    var suffix = el.getAttribute('data-suffix') || '';
+    var isDecimal = suffix.indexOf('/10') === 0 || suffix === '/10';
+    var start = 0;
+    var duration = 1400;
+    var startTime = null;
+    function step(ts) {
+      if (!startTime) { startTime = ts; }
+      var progress = Math.min((ts - startTime) / duration, 1);
+      var eased = 1 - Math.pow(1 - progress, 3);
+      var current = Math.floor(eased * target);
+      if (suffix === '/10') {
+        el.textContent = (current / 10).toFixed(1) + suffix;
+      } else {
+        el.textContent = current.toLocaleString('pt-BR') + suffix;
+      }
+      if (progress < 1) { requestAnimationFrame(step); }
+    }
+    requestAnimationFrame(step);
+  }
+
+  var countEls = Array.prototype.slice.call(document.querySelectorAll('[data-count]'));
+  var countObserver = new IntersectionObserver(function (entries) {
+    entries.forEach(function (entry) {
+      if (entry.isIntersecting && !entry.target.dataset.done) {
+        entry.target.dataset.done = '1';
+        animateCount(entry.target);
+      }
+    });
+  }, { threshold: 0.4 });
+  countEls.forEach(function (el) { countObserver.observe(el); });
+</script>
+
+</body>
+</html>
+                                                                         
